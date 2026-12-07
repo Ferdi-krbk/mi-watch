@@ -151,7 +151,7 @@ export function LandingPage({ initialAvatar, onJoinRoom }: LandingPageProps) {
           {/* Sliding Mode Switcher */}
           <div className="relative grid grid-cols-2 p-1 rounded-2xl glass-pill mb-3.5">
             <div
-              className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-xl transition-transform duration-250 ease-out shadow-md ${
+              className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl transition-transform duration-250 ease-out shadow-md ${
                 mode === "create"
                   ? "bg-gradient-to-r from-[#ff7e79]/25 to-[#ff7e79]/15 border border-[#ff7e79]/35"
                   : "bg-gradient-to-r from-[#a78bfa]/25 to-[#a78bfa]/15 border border-[#a78bfa]/35"
