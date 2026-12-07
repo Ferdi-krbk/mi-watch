@@ -3,4 +3,4 @@ Allow: /
 Disallow: /room/
 Disallow: /api/
 
-Sitemap: https://mi-watch.onrender.com/sitemap.xml
+Sitemap: https://mirawatch.onrender.com/sitemap.xml

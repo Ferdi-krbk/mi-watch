@@ -1,6 +1,6 @@
 # MiraWatch
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-MiraWatch-ff7e79?style=for-the-badge)](https://mi-watch.onrender.com/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-MiraWatch-ff7e79?style=for-the-badge)](https://mirawatch.onrender.com/)
 
 **Ultra-low-latency, zero-cost, open-source watch party platform powered by Rust (`Axum` + `Tokio`), WebRTC P2P, and React + TypeScript.**
 
