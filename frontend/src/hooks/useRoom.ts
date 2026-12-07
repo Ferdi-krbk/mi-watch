@@ -177,7 +177,6 @@ export function useRoom(
             const params = sender.getParameters();
             if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
             params.encodings[0].maxBitrate = maxBitrateRef.current;
-            params.encodings[0].maxFramerate = 60;
             params.encodings[0].scaleResolutionDownBy = 1.0;
             params.degradationPreference = "maintain-framerate";
             sender.setParameters(params).catch(() => {});
@@ -365,10 +364,13 @@ export function useRoom(
           ? {
               width: { ideal: preset.width },
               height: { ideal: preset.height },
-              frameRate: { ideal: preset.frameRate, max: preset.frameRate },
+              frameRate:
+                preset.frameRate >= 60
+                  ? { ideal: 60 }
+                  : { ideal: preset.frameRate, max: preset.frameRate },
             }
           : {
-              // Native source resolution (no artificial downscale!) at up to 60 fps
+              // Native source resolution — no hard max:60 cap so 144Hz monitors don't step down to 144/3 = 48fps
               frameRate: { ideal: 60 },
             };
       try {
@@ -710,7 +712,6 @@ export function useRoom(
                   const params = sender.getParameters();
                   if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
                   params.encodings[0].maxBitrate = maxBitrateRef.current;
-                  params.encodings[0].maxFramerate = 60;
                   params.encodings[0].scaleResolutionDownBy = 1.0;
                   params.degradationPreference = "maintain-framerate";
                   await sender.setParameters(params);
