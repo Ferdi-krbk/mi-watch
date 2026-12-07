@@ -116,6 +116,31 @@ export function useRoom(
     pcsRef.current.clear();
   }, []);
 
+  // Fairly divide upload bandwidth across all active P2P viewers so Viewer 1 never starves Viewer 2+
+  const rebalanceStreamBitrates = useCallback(() => {
+    const count = pcsRef.current.size;
+    if (count === 0) return;
+    const perPeerMax =
+      count === 1
+        ? maxBitrateRef.current
+        : Math.min(maxBitrateRef.current, Math.max(2_500_000, Math.floor(20_000_000 / count)));
+
+    pcsRef.current.forEach((pc) => {
+      for (const sender of pc.getSenders()) {
+        if (sender.track?.kind === "video") {
+          try {
+            const params = sender.getParameters();
+            if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
+            params.encodings[0].maxBitrate = perPeerMax;
+            params.encodings[0].scaleResolutionDownBy = 1.0;
+            params.degradationPreference = "balanced";
+            sender.setParameters(params).catch(() => {});
+          } catch {}
+        }
+      }
+    });
+  }, []);
+
   const closeAllCallPeers = useCallback(() => {
     callPcsRef.current.forEach((pc) => pc.close());
     callPcsRef.current.clear();
@@ -178,7 +203,7 @@ export function useRoom(
             if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
             params.encodings[0].maxBitrate = maxBitrateRef.current;
             params.encodings[0].scaleResolutionDownBy = 1.0;
-            params.degradationPreference = "maintain-resolution";
+            params.degradationPreference = "balanced";
             sender.setParameters(params).catch(() => {});
           }
         }
@@ -199,12 +224,13 @@ export function useRoom(
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === "failed" || pc.connectionState === "closed") {
           pcsRef.current.delete(remotePeerId);
+          if (isStreamer) rebalanceStreamBitrates();
         }
       };
 
       return pc;
     },
-    [sendJson]
+    [sendJson, rebalanceStreamBitrates]
   );
 
   // --- Voice & Webcam Mesh PC ---
@@ -550,6 +576,7 @@ export function useRoom(
           const newHostId = msg.new_host_id ? String(msg.new_host_id) : null;
           pcsRef.current.get(leftId)?.close();
           pcsRef.current.delete(leftId);
+          if (localStreamRef.current) rebalanceStreamBitrates();
           callPcsRef.current.get(leftId)?.close();
           callPcsRef.current.delete(leftId);
           setRemoteCallPeers((prev) => prev.filter((p) => p.peerId !== leftId));
@@ -705,19 +732,8 @@ export function useRoom(
           const pc = pcsRef.current.get(viewerId);
           if (pc && sdp) {
             await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-            // Enforce crisp high-bitrate AFTER SDP negotiation (Chrome ignores pre-negotiation setParameters)
-            for (const sender of pc.getSenders()) {
-              if (sender.track?.kind === "video") {
-                try {
-                  const params = sender.getParameters();
-                  if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
-                  params.encodings[0].maxBitrate = maxBitrateRef.current;
-                  params.encodings[0].scaleResolutionDownBy = 1.0;
-                  params.degradationPreference = "maintain-resolution";
-                  await sender.setParameters(params);
-                } catch {}
-              }
-            }
+            // Enforce fair per-viewer bitrate & balanced degradation AFTER SDP negotiation
+            rebalanceStreamBitrates();
           }
           break;
         }
@@ -808,6 +824,7 @@ export function useRoom(
     closeAllCallPeers,
     createPeerConnection,
     getOrCreateCallPc,
+    rebalanceStreamBitrates,
   ]);
 
   // Poll real-time WebRTC FPS + Mbps stats for active stream
