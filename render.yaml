@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: mi-watch
+    name: mirawatch
     runtime: docker
     plan: free
     region: frankfurt

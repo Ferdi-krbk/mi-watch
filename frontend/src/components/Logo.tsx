@@ -49,7 +49,7 @@ export function Logo({ size = "md", showWordmark = true, showTagline = false }: 
       {showWordmark && (
         <div className="flex flex-col leading-none">
           <span className={`${s.text} font-extrabold tracking-tight text-white`}>
-            mi<span className="text-[#ff8a84]">.</span>watch
+            mira<span className="text-[#ff8a84]">.</span>watch
           </span>
           {showTagline && (
             <span className={`${s.tag} text-zinc-400 font-semibold mt-0.5`}>

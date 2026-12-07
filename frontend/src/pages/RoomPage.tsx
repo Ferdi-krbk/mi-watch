@@ -360,7 +360,7 @@ export function RoomPage({
           </button>
           <Logo size="sm" showWordmark={false} />
           <span className="text-sm font-extrabold text-white truncate">
-            {snapshot?.title || "mi-watch"}
+            {snapshot?.title || "MiraWatch"}
           </span>
           <button
             type="button"

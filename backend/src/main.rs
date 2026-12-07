@@ -35,7 +35,7 @@ async fn health(State(registry): State<RoomRegistry>) -> Json<HealthResponse> {
     let uptime_sec = now_ms().saturating_sub(registry.started_at_ms) / 1000;
     Json(HealthResponse {
         ok: true,
-        service: "mi-watch",
+        service: "mirawatch",
         version: env!("CARGO_PKG_VERSION"),
         active_rooms,
         total_peers,
@@ -166,7 +166,7 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("Failed to bind TCP listener");
-    info!("mi-watch Rust server listening on http://{addr}");
+    info!("MiraWatch Rust server listening on http://{addr}");
     axum::serve(listener, app).await.expect("Server error");
 }
 

@@ -256,7 +256,7 @@ impl RoomRegistry {
         let clean_title = title
             .map(|t| t.trim().chars().take(64).collect::<String>())
             .filter(|t| !t.is_empty())
-            .unwrap_or_else(|| format!("mi-watch #{code}"));
+            .unwrap_or_else(|| format!("MiraWatch #{code}"));
         let clean_pw = password
             .map(|p| p.trim().chars().take(32).collect::<String>())
             .filter(|p| !p.is_empty());
