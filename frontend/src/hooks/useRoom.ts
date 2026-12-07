@@ -170,22 +170,21 @@ export function useRoom(
         for (const track of localStreamRef.current.getTracks()) {
           const sender = pc.addTrack(track, localStreamRef.current);
           if (track.kind === "video") {
-            // Prioritize hardware-accelerated H.264 High Profile (6400/640c -> NVENC/QSV/AMF + iOS/Android HW decode)
-            // ahead of software Constrained Baseline (4200), keeping ALL RTX + VP9/VP8 fallbacks intact
+            // Prioritize H.264 Constrained Baseline (42e0 -> universal HW encode on Windows + HW 60fps VideoToolbox on iOS Safari & Android)
+            // ahead of High Profile (6400) and OpenH264 (4200), keeping ALL RTX + VP9/VP8 fallbacks intact
             try {
               const caps = RTCRtpSender.getCapabilities?.("video");
               const trans = pc.getTransceivers().find((t) => t.sender === sender);
               if (caps && trans && "setCodecPreferences" in trans) {
-                const h264High = caps.codecs.filter(
+                const h264Baseline = caps.codecs.filter(
                   (c) =>
                     c.mimeType.toLowerCase() === "video/h264" &&
-                    (c.sdpFmtpLine?.includes("6400") || c.sdpFmtpLine?.includes("640c"))
+                    c.sdpFmtpLine?.toLowerCase().includes("42e0")
                 );
                 const h264Other = caps.codecs.filter(
                   (c) =>
                     c.mimeType.toLowerCase() === "video/h264" &&
-                    !c.sdpFmtpLine?.includes("6400") &&
-                    !c.sdpFmtpLine?.includes("640c")
+                    !c.sdpFmtpLine?.toLowerCase().includes("42e0")
                 );
                 const rtx = caps.codecs.filter((c) => c.mimeType.toLowerCase() === "video/rtx");
                 const others = caps.codecs.filter(
@@ -193,8 +192,8 @@ export function useRoom(
                     c.mimeType.toLowerCase() !== "video/h264" &&
                     c.mimeType.toLowerCase() !== "video/rtx"
                 );
-                if (h264High.length > 0 || h264Other.length > 0) {
-                  trans.setCodecPreferences([...h264High, ...h264Other, ...rtx, ...others]);
+                if (h264Baseline.length > 0 || h264Other.length > 0) {
+                  trans.setCodecPreferences([...h264Baseline, ...h264Other, ...rtx, ...others]);
                 }
               }
             } catch {}
@@ -713,7 +712,10 @@ export function useRoom(
             await pc.setRemoteDescription(new RTCSessionDescription(sdp));
             const answer = await pc.createAnswer();
             if (answer.sdp) {
-              answer.sdp = boostVideoSdpBitrate(answer.sdp, 25000);
+              const isMobileRx =
+                typeof navigator !== "undefined" &&
+                /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+              answer.sdp = boostVideoSdpBitrate(answer.sdp, isMobileRx ? 10000 : 25000);
             }
             await pc.setLocalDescription(answer);
             ws.send(
