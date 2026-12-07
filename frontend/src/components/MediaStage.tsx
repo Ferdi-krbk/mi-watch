@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Film, Monitor, Upload } from "lucide-react";
+import { STRINGS, type Lang } from "../i18n";
 import {
   STREAM_QUALITY_PRESETS,
   type FloatingReaction,
@@ -54,6 +55,7 @@ interface MediaStageProps {
   onStartScreenShare: (qualityId: StreamQualityId) => void;
   onStopStream: () => void;
   reactions: FloatingReaction[];
+  lang: Lang;
 }
 
 let ytApiPromise: Promise<void> | null = null;
@@ -89,7 +91,9 @@ export function MediaStage({
   onStartScreenShare,
   onStopStream,
   reactions,
+  lang,
 }: MediaStageProps) {
+  const t = STRINGS[lang];
   const ytContainerRef = useRef<HTMLDivElement | null>(null);
   const ytPlayerRef = useRef<YTPlayer | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -341,11 +345,11 @@ export function MediaStage({
               }}
               className={`btn-press absolute bottom-3 left-3 z-20 h-8 px-3.5 rounded-full backdrop-blur border text-xs font-bold transition-opacity cursor-pointer ${
                 rtcMuted
-                  ? "bg-[#ff7e79] hover:bg-[#ff908b] border-[#ff7e79] text-[#14131d] opacity-100 shadow-lg shadow-[#ff7e79]/30"
-                  : "bg-black/65 hover:bg-black/85 border-white/15 text-white opacity-90 sm:opacity-75 sm:group-hover:opacity-100"
+                  ? "bg-[#ff8577] hover:bg-[#ff988c] border-[#ff8577] text-[#16131a] opacity-100 shadow-lg shadow-[#ff8577]/30"
+                  : "bg-black/65 hover:bg-black/85 border-white/15 text-[#f7f3ed] opacity-90 sm:opacity-75 sm:group-hover:opacity-100"
               }`}
             >
-              {rtcMuted ? "🔇 Sesi Aç" : "🔊 Sesi Kapat"}
+              {rtcMuted ? t.unmuteBtn : t.muteBtn}
             </button>
           )}
         </div>
@@ -353,15 +357,17 @@ export function MediaStage({
 
       {/* Peer Local File Prompt */}
       {media.kind === "local_file" && !localObjectUrl && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#101014]">
-          <Film className="w-9 h-9 text-zinc-400 mb-3" />
-          <div className="text-sm font-semibold text-white">{media.title}</div>
-          <p className="text-xs text-zinc-400 mt-1 max-w-sm">
-            Yerel dosya senkronu aktif. Aynı videoyu bilgisayarından seç, yükleme olmadan diskten oynasın.
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#121016] animate-page-in">
+          <div className="w-12 h-12 rounded-2xl cozy-card flex items-center justify-center mb-3">
+            <Film className="w-6 h-6 text-[#f7c588]" />
+          </div>
+          <div className="text-sm font-extrabold text-[#f7f3ed]">{media.title}</div>
+          <p className="text-xs text-[#a79f97] mt-1 max-w-sm leading-relaxed">
+            {t.localFilePromptDesc}
           </p>
-          <label className="btn-press mt-4 inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-[#e5481b] hover:bg-[#ef5628] text-white text-xs font-semibold cursor-pointer">
+          <label className="btn-press cta-peach mt-4 inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs font-extrabold cursor-pointer">
             <Upload className="w-3.5 h-3.5" />
-            <span>Dosya Seç</span>
+            <span>{t.pickFileBtn}</span>
             <input
               type="file"
               accept="video/*"
@@ -372,43 +378,45 @@ export function MediaStage({
         </div>
       )}
 
-      {/* Clean Empty Stage — Cozy Cinema Spotlight */}
+      {/* Warm Cozy Empty Stage */}
       {!hasContent && media.kind !== "local_file" && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#0d0c14] cinema-dots">
-          <div className="pointer-events-none absolute w-72 h-72 rounded-full bg-gradient-to-tr from-[#ff7e79]/15 via-[#a78bfa]/15 to-[#5eead4]/10 blur-3xl" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#100e14] cinema-dots animate-page-in">
+          <div className="pointer-events-none absolute w-72 h-72 rounded-full bg-gradient-to-tr from-[#ff8577]/14 via-[#f7c588]/10 to-transparent blur-3xl" />
 
-          <div className="relative z-10 max-w-md w-full flex flex-col items-center">
-            <div className="w-14 h-14 rounded-2xl glass-panel flex items-center justify-center mb-3.5 shadow-xl">
-              <Monitor className="w-6 h-6 text-[#ff8a84]" />
+          <div className="relative z-10 max-w-md w-full flex flex-col items-center animate-rise-1">
+            <div className="w-14 h-14 rounded-2xl cozy-card flex items-center justify-center mb-3.5 shadow-xl animate-bob">
+              <Monitor className="w-6 h-6 text-[#ff8577]" />
             </div>
-            <div className="text-lg font-extrabold text-white tracking-tight">Sinema odası hazır</div>
-            <p className="text-xs text-zinc-400 mt-1 max-w-xs leading-relaxed">
-              Yukarıya YouTube/video linki yapıştır, yerel film seç ya da ekranını canlı paylaş.
+            <div className="text-lg font-extrabold text-[#f7f3ed] tracking-tight">
+              {t.stageReadyTitle}
+            </div>
+            <p className="text-xs text-[#a79f97] mt-1 max-w-xs leading-relaxed">
+              {t.stageReadyDesc}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               <select
                 value={qualityId}
                 onChange={(e) => onQualityChange(e.target.value as StreamQualityId)}
-                className="glass-input h-10 px-3 rounded-xl text-xs font-bold text-zinc-100 cursor-pointer"
+                className="cozy-input h-10 px-3 rounded-xl text-xs font-bold text-[#f7f3ed] cursor-pointer"
               >
                 {STREAM_QUALITY_PRESETS.map((q) => (
-                  <option key={q.id} value={q.id} className="bg-[#191724]">
-                    {q.label}
+                  <option key={q.id} value={q.id} className="bg-[#1b1821]">
+                    {t.qualityLabels[q.id]}
                   </option>
                 ))}
               </select>
               <button
                 onClick={() => onStartScreenShare(qualityId)}
                 disabled={!canControl}
-                className="btn-press cta-coral inline-flex items-center gap-1.5 h-10 px-4 rounded-xl disabled:opacity-40 text-xs font-extrabold cursor-pointer"
+                className="btn-press cta-peach inline-flex items-center gap-1.5 h-10 px-4 rounded-xl disabled:opacity-40 text-xs font-extrabold cursor-pointer"
               >
                 <Monitor className="w-3.5 h-3.5" />
-                <span>Ekran Paylaş</span>
+                <span>{t.shareScreenBtn}</span>
               </button>
-              <label className="btn-press glass-pill hover:bg-white/[0.09] inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-bold text-zinc-100 cursor-pointer">
-                <Film className="w-3.5 h-3.5 text-[#a78bfa]" />
-                <span>Yerel Video</span>
+              <label className="btn-press cozy-pill hover:bg-[#f7f3ed]/[0.09] inline-flex items-center gap-1.5 h-10 px-4 rounded-xl text-xs font-bold text-[#f7f3ed] cursor-pointer">
+                <Film className="w-3.5 h-3.5 text-[#f7c588]" />
+                <span>{t.localVideoBtn}</span>
                 <input
                   type="file"
                   accept="video/*"
@@ -424,7 +432,7 @@ export function MediaStage({
       {/* Local file P2P broadcast button */}
       {media.kind === "local_file" && localObjectUrl && localFileName && canControl && (
         <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-          <span className="bg-[#141418]/90 border border-white/10 px-2.5 py-1 rounded-lg text-[11px] font-mono text-zinc-300">
+          <span className="bg-[#16131a]/90 border border-[#f7f3ed]/10 px-2.5 py-1 rounded-lg text-[11px] font-mono text-[#d8d0c7]">
             {localFileName}
           </span>
           <button
@@ -433,9 +441,9 @@ export function MediaStage({
                 onLocalFilePick(new File([], localFileName), true, videoRef.current);
               }
             }}
-            className="btn-press bg-[#e5481b] hover:bg-[#ef5628] text-white px-3 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+            className="btn-press cta-peach px-3 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer"
           >
-            P2P Yayınla
+            {t.broadcastP2PBtn}
           </button>
         </div>
       )}
