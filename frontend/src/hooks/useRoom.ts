@@ -170,21 +170,23 @@ export function useRoom(
         for (const track of localStreamRef.current.getTracks()) {
           const sender = pc.addTrack(track, localStreamRef.current);
           if (track.kind === "video") {
-            // Prioritize H.264 Constrained Baseline (42e0 -> universal HW encode on Windows + HW 60fps VideoToolbox on iOS Safari & Android)
-            // ahead of High Profile (6400) and OpenH264 (4200), keeping ALL RTX + VP9/VP8 fallbacks intact
+            // Prioritize hardware-accelerated H.264 High Profile (6400/640c -> Windows GPU NVENC/QSV/AMF 60fps!)
+            // NEVER put 42e0 first on Windows Chrome because it falls back to software CPU OpenH264 (~15fps).
             try {
               const caps = RTCRtpSender.getCapabilities?.("video");
               const trans = pc.getTransceivers().find((t) => t.sender === sender);
               if (caps && trans && "setCodecPreferences" in trans) {
-                const h264Baseline = caps.codecs.filter(
+                const h264Hw = caps.codecs.filter(
                   (c) =>
                     c.mimeType.toLowerCase() === "video/h264" &&
-                    c.sdpFmtpLine?.toLowerCase().includes("42e0")
+                    (c.sdpFmtpLine?.toLowerCase().includes("6400") ||
+                      c.sdpFmtpLine?.toLowerCase().includes("640c"))
                 );
                 const h264Other = caps.codecs.filter(
                   (c) =>
                     c.mimeType.toLowerCase() === "video/h264" &&
-                    !c.sdpFmtpLine?.toLowerCase().includes("42e0")
+                    !c.sdpFmtpLine?.toLowerCase().includes("6400") &&
+                    !c.sdpFmtpLine?.toLowerCase().includes("640c")
                 );
                 const rtx = caps.codecs.filter((c) => c.mimeType.toLowerCase() === "video/rtx");
                 const others = caps.codecs.filter(
@@ -192,8 +194,8 @@ export function useRoom(
                     c.mimeType.toLowerCase() !== "video/h264" &&
                     c.mimeType.toLowerCase() !== "video/rtx"
                 );
-                if (h264Baseline.length > 0 || h264Other.length > 0) {
-                  trans.setCodecPreferences([...h264Baseline, ...h264Other, ...rtx, ...others]);
+                if (h264Hw.length > 0 || h264Other.length > 0) {
+                  trans.setCodecPreferences([...h264Hw, ...h264Other, ...rtx, ...others]);
                 }
               }
             } catch {}
