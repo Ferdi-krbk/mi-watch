@@ -135,13 +135,13 @@ async fn main() {
 
     let registry = RoomRegistry::new();
 
-    // Background reaper clears empty rooms idle for > 30 min so memory stays flat forever.
+    // Background reaper clears empty rooms idle for > 2 min so active_rooms stays accurate & RAM flat.
     let reaper_registry = registry.clone();
     tokio::spawn(async move {
-        let mut interval = tokio::time::interval(Duration::from_secs(120));
+        let mut interval = tokio::time::interval(Duration::from_secs(30));
         loop {
             interval.tick().await;
-            let reaped = reaper_registry.reap_idle_rooms(30 * 60 * 1000).await;
+            let reaped = reaper_registry.reap_idle_rooms(2 * 60 * 1000).await;
             if reaped > 0 {
                 info!("Reaped {reaped} idle room(s)");
             }
