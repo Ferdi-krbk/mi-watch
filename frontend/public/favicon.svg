@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="m-grad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff7e79"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#181624"/>
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" stroke="url(#m-grad)" stroke-opacity="0.5" stroke-width="1.5"/>
+  <!-- Minimalist twin-lens cinema play mark -->
+  <path d="M18 19.5C18 17.567 20.056 16.332 21.758 17.248L47.758 31.248C49.55 32.213 49.55 34.787 47.758 35.752L21.758 49.752C20.056 50.668 18 49.433 18 47.5V19.5Z" fill="url(#m-grad)"/>
+  <!-- Precision negative-space aperture cut -->
+  <path d="M25.5 26.2L37.5 33.5L25.5 40.8V26.2Z" fill="#181624"/>
+  <circle cx="29.5" cy="33.5" r="2.6" fill="#ffffff"/>
+</svg>

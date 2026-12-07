@@ -1,0 +1,22 @@
+[package]
+name = "mi-watch-backend"
+version = "0.1.0"
+edition = "2021"
+description = "Ultra-low-latency Rust WebSocket & WebRTC signaling server for mi-watch"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws", "macros"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dashmap = "6"
+uuid = { version = "1", features = ["v4"] }
+rand = "0.8"
+tower-http = { version = "0.6", features = ["cors", "fs", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+futures-util = "0.3"
+
+[dev-dependencies]
+tokio-tungstenite = "0.26"
+reqwest = { version = "0.12", features = ["json"] }

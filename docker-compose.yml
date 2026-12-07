@@ -1,0 +1,9 @@
+services:
+  mi-watch:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - RUST_LOG=mi_watch_backend=info,tower_http=info
+    restart: unless-stopped
