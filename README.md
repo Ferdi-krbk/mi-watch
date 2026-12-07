@@ -1,5 +1,7 @@
 # mi-watch
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-mi--watch.onrender.com-ff7e79?style=for-the-badge)](https://mi-watch.onrender.com/)
+
 **Ultra-low-latency, zero-cost, open-source watch party platform powered by Rust (`Axum` + `Tokio`), WebRTC P2P, and React + TypeScript.**
 
 - **< 50 ms NTP-style Sync Engine:** Periodic `ping`/`pong` clock-offset + RTT calibration with smooth `playbackRate` drift correction (`0.95x–1.05x`) — eliminates jarring seeks.
