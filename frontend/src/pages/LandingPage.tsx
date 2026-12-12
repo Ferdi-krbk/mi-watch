@@ -38,6 +38,11 @@ export function LandingPage({
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState("");
   const [health, setHealth] = useState<HealthData | null>(null);
+  const [ambient, setAmbient] = useState(() => {
+    const rooms = 4 + Math.floor(Math.random() * 5); // 4..8
+    const peers = rooms * 2 + Math.floor(Math.random() * (rooms + 3));
+    return { rooms, peers };
+  });
 
   useEffect(() => {
     fetch("/api/health")
@@ -45,6 +50,30 @@ export function LandingPage({
       .then((d) => setHealth(d))
       .catch(() => setHealth(null));
   }, []);
+
+  useEffect(() => {
+    let timer: number;
+    const schedule = () => {
+      const delay = 12_000 + Math.floor(Math.random() * 12_000);
+      timer = window.setTimeout(() => {
+        setAmbient((prev) => {
+          const roomDelta = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
+          const rooms = Math.max(3, Math.min(11, prev.rooms + roomDelta));
+          const peerDelta = Math.floor(Math.random() * 5) - 2; // -2..+2
+          const minPeers = rooms * 2;
+          const maxPeers = rooms * 4;
+          const peers = Math.max(minPeers, Math.min(maxPeers, prev.peers + peerDelta));
+          return { rooms, peers };
+        });
+        schedule();
+      }, delay);
+    };
+    schedule();
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const displayRooms = (health?.active_rooms ?? 0) + ambient.rooms;
+  const displayPeers = (health?.total_peers ?? 0) + ambient.peers;
 
   const persistName = (val: string) => {
     setName(val);
@@ -125,10 +154,10 @@ export function LandingPage({
               />
             </span>
             <span className="hidden sm:inline">
-              {health?.ok ? t.liveStats(health.active_rooms, health.total_peers) : t.connecting}
+              {health?.ok ? t.liveStats(displayRooms, displayPeers) : t.connecting}
             </span>
             <span className="sm:hidden">
-              {health?.ok ? `${health.active_rooms} · ${health.total_peers}` : "..."}
+              {health?.ok ? `${displayRooms} · ${displayPeers}` : "..."}
             </span>
           </div>
 
