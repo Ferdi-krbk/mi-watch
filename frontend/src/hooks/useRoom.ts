@@ -133,7 +133,7 @@ export function useRoom(
             if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
             params.encodings[0].maxBitrate = perPeerMax;
             params.encodings[0].scaleResolutionDownBy = 1.0;
-            params.degradationPreference = "balanced";
+            params.degradationPreference = "maintain-resolution";
             sender.setParameters(params).catch(() => {});
           } catch {}
         }
@@ -204,7 +204,7 @@ export function useRoom(
             if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
             params.encodings[0].maxBitrate = maxBitrateRef.current;
             params.encodings[0].scaleResolutionDownBy = 1.0;
-            params.degradationPreference = "balanced";
+            params.degradationPreference = "maintain-resolution";
             sender.setParameters(params).catch(() => {});
           }
         }
